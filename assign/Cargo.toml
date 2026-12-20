@@ -3,7 +3,7 @@ name = "xmip-core-assign"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/xmip-io/xmip-core-assign"
+repository = "https://github.com/xmip-io/xmip-core-context-operation"
 description = "Xmip value assignment contracts."
 
 [dependencies]

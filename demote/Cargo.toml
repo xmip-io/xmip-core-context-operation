@@ -1,0 +1,29 @@
+[package]
+name = "xmip-core-demote"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository = "https://github.com/xmip-io/xmip-core-context-operation"
+description = "Demotion from Xmip Message Context into structured messages and executable artifacts."
+
+[features]
+# The demotion's code and what it is built on. Without it the crate is the
+# Demote unit's declaration alone, which configure reads the standard module
+# by.
+default = ["units"]
+units = ["dep:context", "dep:contract", "dep:path"]
+
+[dependencies]
+# The unit's declaration and the stage it runs at.
+node = { workspace = true }
+context = { workspace = true, optional = true }
+contract = { workspace = true, optional = true }
+path = { workspace = true, optional = true }
+xcore = { workspace = true }
+
+[dev-dependencies]
+# Only the tests build a Stream to rewrite.
+stream = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,31 @@
+[package]
+name = "xmip-core-promote"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository = "https://github.com/xmip-io/xmip-core-context-operation"
+description = "Promotion: a value out of a Message into its context, configured once and compiled through the path engine."
+
+[features]
+# The Promotion's code and what it is built on. Without it the crate is the
+# Promote unit's declaration alone, which configure reads the standard
+# module by.
+default = ["units"]
+units = ["dep:context", "dep:path", "dep:contract"]
+
+[dependencies]
+# The unit's declaration, the stage it runs at, and the value promoted.
+node = { workspace = true }
+xcore = { workspace = true }
+# The context a value is promoted into, the compiled path it is read
+# through and the error a path refuses with.
+context = { workspace = true, optional = true }
+path = { workspace = true, optional = true }
+contract = { workspace = true, optional = true }
+
+[dev-dependencies]
+# Only the tests make a Stream to promote from.
+stream = { workspace = true }
+
+[lints]
+workspace = true
