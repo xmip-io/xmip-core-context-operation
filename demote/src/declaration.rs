@@ -1,5 +1,5 @@
 //! Demote, the standard unit that writes a context value into the content
-//! at send, as data (ADR-0066, amendment 2026-10-22).
+//! on receive or send, as data (ADR-0066).
 
 use node::Stage;
 use node::unit::Declaration;
@@ -8,11 +8,11 @@ use xcore::settings::{Applies, Kind, Presence, Setting, Settings};
 /// Demote's name, as a step names it.
 pub const DEMOTE: &str = "Demote";
 
-/// Demote, as data: at send alone.
+/// Demote, as data.
 pub const DECLARATION: &Declaration = &Declaration {
     name: DEMOTE,
     capability: "demote",
-    stages: &[Stage::Send],
+    stages: &[Stage::Receive, Stage::Send],
     settings: &Settings {
         technology: DEMOTE,
         settings: &[
