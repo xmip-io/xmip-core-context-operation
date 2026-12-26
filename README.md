@@ -10,6 +10,6 @@ in the Xmip workspace.
 The context model stays in Foundation. Work Process and Transform remain
 independent consumers. Run the following from the Xmip workspace root.
 
-~~~sh
+```sh
 cargo test --locked -p xmip-core-promote -p xmip-core-assign -p xmip-core-demote
-~~~
+```
