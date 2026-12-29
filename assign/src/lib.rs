@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-use context::MessageContext;
+use context::Context;
 
 use xcore::{ScalarValue, Word};
 
@@ -21,7 +21,7 @@ pub struct Assignment {
 /// as a filter reads it (ADR-0046, amendment 2026-09-24) — so it assigns
 /// nothing and the target is left as it was.
 #[must_use]
-pub fn apply(context: MessageContext, assignments: &[Assignment]) -> MessageContext {
+pub fn apply(context: Context, assignments: &[Assignment]) -> Context {
     assignments.iter().fold(context, |current, assignment| {
         let value = match &assignment.value {
             AssignmentValue::Literal(value) => Some(value.clone()),
@@ -43,7 +43,7 @@ mod tests {
 
     #[test]
     fn a_literal_is_set_and_a_context_value_is_copied() {
-        let context = MessageContext::new().with_value("source", ScalarValue::Text("edi".into()));
+        let context = Context::new().with_value("source", ScalarValue::Text("edi".into()));
         let assigned = apply(
             context,
             &[
@@ -66,7 +66,7 @@ mod tests {
 
     #[test]
     fn a_missing_or_null_source_assigns_nothing() {
-        let context = MessageContext::new()
+        let context = Context::new()
             .with_value("note", ScalarValue::Null)
             .with_value("kept", ScalarValue::Text("as it was".into()));
         let copy = |target: &str, source: &str| Assignment {

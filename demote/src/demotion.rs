@@ -1,7 +1,7 @@
 //! Demotion: a context value written back out — into the payload through a
 //! compiled path, or onto a surface an artifact writes.
 
-use context::MessageContext;
+use context::Context;
 
 use contract::ContractError;
 use path::{CompiledPath, Path, PathEngine, Rewriting};
@@ -83,7 +83,7 @@ pub trait ArtifactTarget {
 /// # Errors
 /// A Path could not write its value.
 pub fn apply_to_structure(
-    context: &MessageContext,
+    context: &Context,
     rewriting: &mut Rewriting,
     demotions: &[PayloadDemotion],
 ) -> Result<(), ContractError> {
@@ -103,7 +103,7 @@ pub fn apply_to_structure(
 /// # Errors
 /// The artifact could not write a value.
 pub fn apply_to_artifact(
-    context: &MessageContext,
+    context: &Context,
     target: &mut dyn ArtifactTarget,
     demotions: &[Demotion],
 ) -> Result<(), ContractError> {
@@ -146,7 +146,7 @@ mod tests {
 
     #[test]
     fn an_artifact_target_is_told_which_surface_to_write() {
-        let context = MessageContext::new()
+        let context = Context::new()
             .with_value("order.id", ScalarValue::Text("A-1".into()))
             .with_value("trace.id", ScalarValue::Text("T-1".into()));
 
@@ -169,7 +169,7 @@ mod tests {
         let mut recorder = Recorder::default();
 
         apply_to_artifact(
-            &MessageContext::new(),
+            &Context::new(),
             &mut recorder,
             &[demotion("absent", DemotionTarget::Envelope)],
         )
@@ -244,8 +244,7 @@ mod tests {
             .into_iter()
             .flatten()
             .collect();
-        let context =
-            MessageContext::new().with_value("status", ScalarValue::Text("closed".into()));
+        let context = Context::new().with_value("status", ScalarValue::Text("closed".into()));
         let source = stream::Stream::new(
             xcore::StreamId::new(1),
             b"order=A-1;status=open".to_vec(),

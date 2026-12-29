@@ -1,6 +1,6 @@
 //! A configured promotion: a property and where its value is read.
 
-use context::MessageContext;
+use context::Context;
 use contract::ContractError;
 use path::{CompiledPath, Content};
 use xcore::{ScalarValue, Word};
@@ -59,7 +59,7 @@ impl Promotion {
     pub fn read(
         &self,
         content: &Content<'_>,
-        context: &MessageContext,
+        context: &Context,
     ) -> Result<Option<ScalarValue>, ContractError> {
         match &self.source {
             Source::Content(path) => path.read(content),
@@ -79,8 +79,8 @@ impl Promotion {
     pub fn promote(
         &self,
         content: &Content<'_>,
-        context: MessageContext,
-    ) -> Result<MessageContext, ContractError> {
+        context: Context,
+    ) -> Result<Context, ContractError> {
         Ok(match self.read(content, &context)? {
             Some(value) => context.with_value(self.property.clone(), value),
             None => context,
@@ -135,8 +135,7 @@ mod tests {
                 .expect("the whole Stream's path should compile"),
         );
         let header = Promotion::context("Channel", "http.x-channel");
-        let arrived =
-            MessageContext::new().with_value("http.x-channel", ScalarValue::Text("web".into()));
+        let arrived = Context::new().with_value("http.x-channel", ScalarValue::Text("web".into()));
         let promoted = header
             .promote(
                 &content,
@@ -155,7 +154,7 @@ mod tests {
         );
         let absent = Promotion::context("Missing", "nothing");
         let unchanged = absent
-            .promote(&content, MessageContext::new())
+            .promote(&content, Context::new())
             .expect("the value should be promoted");
         assert_eq!(unchanged.get("Missing"), None);
         assert_eq!(absent.property(), "Missing");
