@@ -2,7 +2,7 @@
 
 use context::MessageContext;
 
-use xcore::ScalarValue;
+use xcore::{ScalarValue, Word};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum AssignmentValue {
@@ -12,7 +12,7 @@ pub enum AssignmentValue {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Assignment {
-    pub target_key: String,
+    pub target_key: Word,
     pub value: AssignmentValue,
 }
 
@@ -43,17 +43,16 @@ mod tests {
 
     #[test]
     fn a_literal_is_set_and_a_context_value_is_copied() {
-        let context =
-            MessageContext::new().with_value("source", ScalarValue::Text("edi".to_string()));
+        let context = MessageContext::new().with_value("source", ScalarValue::Text("edi".into()));
         let assigned = apply(
             context,
             &[
                 Assignment {
-                    target_key: "priority".to_string(),
+                    target_key: "priority".into(),
                     value: AssignmentValue::Literal(ScalarValue::Integer(1)),
                 },
                 Assignment {
-                    target_key: "origin".to_string(),
+                    target_key: "origin".into(),
                     value: AssignmentValue::Context("source".to_string()),
                 },
             ],
@@ -61,7 +60,7 @@ mod tests {
         assert_eq!(assigned.get("priority"), Some(&ScalarValue::Integer(1)));
         assert_eq!(
             assigned.get("origin"),
-            Some(&ScalarValue::Text("edi".to_string()))
+            Some(&ScalarValue::Text("edi".into()))
         );
     }
 
@@ -69,9 +68,9 @@ mod tests {
     fn a_missing_or_null_source_assigns_nothing() {
         let context = MessageContext::new()
             .with_value("note", ScalarValue::Null)
-            .with_value("kept", ScalarValue::Text("as it was".to_string()));
+            .with_value("kept", ScalarValue::Text("as it was".into()));
         let copy = |target: &str, source: &str| Assignment {
-            target_key: target.to_string(),
+            target_key: target.to_string().into(),
             value: AssignmentValue::Context(source.to_string()),
         };
 
@@ -88,7 +87,7 @@ mod tests {
         assert!(!assigned.contains_key("noted"), "Null is absent");
         assert_eq!(
             assigned.get("kept"),
-            Some(&ScalarValue::Text("as it was".to_string()))
+            Some(&ScalarValue::Text("as it was".into()))
         );
     }
 }

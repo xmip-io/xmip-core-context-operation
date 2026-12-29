@@ -3,7 +3,7 @@
 use context::MessageContext;
 use contract::ContractError;
 use path::{CompiledPath, Content};
-use xcore::ScalarValue;
+use xcore::{ScalarValue, Word};
 
 /// Where a promoted value is read.
 #[derive(Debug)]
@@ -19,14 +19,14 @@ enum Source {
 /// read.
 #[derive(Debug)]
 pub struct Promotion {
-    property: String,
+    property: Word,
     source: Source,
 }
 
 impl Promotion {
     /// `property` read through `path`, compiled.
     #[must_use]
-    pub fn content(property: impl Into<String>, path: CompiledPath) -> Self {
+    pub fn content(property: impl Into<Word>, path: CompiledPath) -> Self {
         Self {
             property: property.into(),
             source: Source::Content(path),
@@ -35,7 +35,7 @@ impl Promotion {
 
     /// `property` read from the context's value under `name`.
     #[must_use]
-    pub fn context(property: impl Into<String>, name: impl Into<String>) -> Self {
+    pub fn context(property: impl Into<Word>, name: impl Into<String>) -> Self {
         Self {
             property: property.into(),
             source: Source::Context(name.into()),
@@ -44,7 +44,7 @@ impl Promotion {
 
     /// The property it writes.
     #[must_use]
-    pub fn property(&self) -> &str {
+    pub const fn property(&self) -> &Word {
         &self.property
     }
 
@@ -115,7 +115,7 @@ mod tests {
 
     impl path::CompiledExpression for Text {
         fn read(&self, content: &Content<'_>) -> Result<Option<ScalarValue>, ContractError> {
-            Ok(Some(ScalarValue::Text(content.text()?.into())))
+            Ok(Some(ScalarValue::Text(content.text()?.to_owned().into())))
         }
 
         fn write(&self, _: &mut path::Rewriting, _: ScalarValue) -> Result<(), ContractError> {
