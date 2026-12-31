@@ -15,9 +15,9 @@ each is compiled once, never per Message:
   Content Selector, an index for a CSV (comma-separated values) column, a
   segment and element for EDI (electronic data interchange), a field for
   HL7 v2 (Health Level Seven version 2), a regular expression), or a value the context holds under another
-  name, a header the transport set. No node runs a Promote step yet: steps
-  on Ports and Locations are
-  [decided, not built](../../../../../doc/architecture/estate-map.md#artifact-steps).
+  name, a header the transport set. A node runs it as a Receive
+  Port or a Receive Location attaches it
+  ([built, in the assembled service](../../../../../doc/architecture/estate-map.md#artifact-steps)).
 
 The Content Selector language, [content-selector.md](doc/content-selector.md)
 beside this file, is the `dot` path technology (`xmip-core-path-dot`). A path reads the

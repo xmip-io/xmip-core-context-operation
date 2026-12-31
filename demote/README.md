@@ -13,9 +13,9 @@ once.
 
 Demotion is not promotion in reverse for free: it is the one direction that
 can create a Stream. It does not decide what to write; a Path and a Content
-Selector do. The standard Demote unit runs at send; no node runs it yet, as
-steps on Ports and Locations are
-[decided, not built](../../../../../doc/architecture/estate-map.md#artifact-steps).
+Selector do. The standard Demote unit runs at send; a node runs it as a
+Port or a Location attaches it
+([built, in the assembled service](../../../../../doc/architecture/estate-map.md#artifact-steps)).
 
 `doc/architecture/runtime-model.md` section 9 governs it, and the selector
 language is [content-selector.md](../promote/doc/content-selector.md);

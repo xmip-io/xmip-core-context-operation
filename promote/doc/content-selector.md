@@ -44,8 +44,7 @@ and Demote reach (ADR-0047, amendment 2026-11-24).
 
 Not built: the `dot` technology reads a JSON (JavaScript Object Notation)
 document parsed whole, and no reader answers from the declared reach yet
-(open problem 50); and no node runs a Promote or Demote step yet
-([decided, not built](../../../../../../doc/architecture/estate-map.md#artifact-steps)).
+(open problem 50).
 
 **The expression is user-facing; the parsed structure is Module-facing.** The
 goal is simple usage, not simple implementation: a Content Module may need
