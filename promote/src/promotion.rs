@@ -126,7 +126,7 @@ mod tests {
     #[test]
     fn a_promotion_reads_the_content_or_the_context_into_its_property() {
         let engine = PathEngine::new(vec![Box::new(Whole)]);
-        let stream = stream::Stream::new(xcore::StreamId::new(1), b"A-1".to_vec(), None);
+        let stream = stream::XmipStream::new(xcore::XmipStreamId::new(1), b"A-1".to_vec(), None);
         let content = Content::of(&stream);
         let from_content = Promotion::content(
             "Order",

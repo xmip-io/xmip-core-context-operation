@@ -245,12 +245,12 @@ mod tests {
             .flatten()
             .collect();
         let context = Context::new().with_value("status", ScalarValue::Text("closed".into()));
-        let source = stream::Stream::new(
-            xcore::StreamId::new(1),
+        let source = stream::XmipStream::new(
+            xcore::XmipStreamId::new(1),
             b"order=A-1;status=open".to_vec(),
             None,
         );
-        let mut rewriting = Rewriting::of(&source, xcore::StreamId::new(2));
+        let mut rewriting = Rewriting::of(&source, xcore::XmipStreamId::new(2));
 
         apply_to_structure(&context, &mut rewriting, &demotions)
             .expect("the status should be written into the payload");
