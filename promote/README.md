@@ -6,7 +6,7 @@ each is compiled once, never per Message:
 
 - what a filter names, by `xmip-core-route`'s `Gathering` (ADR-0046,
   amendment 2026-09-27): every name compiled through the route technology
-  its prefix names and read at arrival;
+  that reads it and read at arrival;
 - what the gates concluded, by the runtime's arrival itself, ADR-0013's
   default promotion;
 - what a step configures: a `Promotion`, the standard Promote unit's

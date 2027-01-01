@@ -4,10 +4,17 @@ use context::Context;
 
 use xcore::{ScalarValue, Word};
 
+/// What an assignment sets.
 #[derive(Clone, Debug, PartialEq)]
 pub enum AssignmentValue {
+    /// The literal itself.
     Literal(ScalarValue),
+    /// The value the Message Context holds under this key, copied as it is.
     Context(String),
+    /// What this expression computes. A Work Process computes it over what
+    /// its step reads, and hands the work on with the literal it came to;
+    /// nothing here evaluates one, so one left as it is assigns nothing.
+    Computed(String),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -16,24 +23,33 @@ pub struct Assignment {
     pub value: AssignmentValue,
 }
 
-/// Apply `assignments` in order: a literal is set, and a context value is
-/// copied. A source that is missing, or holds `Null`, is absent — one thing,
+/// Apply `assignments`, each of them read of `context` as it came, so none
+/// sees what another set: a literal is set, and a context value is copied.
+/// A source that is missing, or holds `Null`, is absent — one thing,
 /// as a filter reads it (ADR-0046, amendment 2026-09-24) — so it assigns
 /// nothing and the target is left as it was.
 #[must_use]
 pub fn apply(context: Context, assignments: &[Assignment]) -> Context {
-    assignments.iter().fold(context, |current, assignment| {
-        let value = match &assignment.value {
-            AssignmentValue::Literal(value) => Some(value.clone()),
-            AssignmentValue::Context(key) => current
-                .get(key)
-                .filter(|value| **value != ScalarValue::Null)
-                .cloned(),
-        };
-        match value {
-            Some(value) => current.with_value(assignment.target_key.clone(), value),
-            None => current,
-        }
+    #[expect(
+        clippy::needless_collect,
+        reason = "every assignment reads the context as it came, so all are read before one is set"
+    )]
+    let set: Vec<(Word, ScalarValue)> = assignments
+        .iter()
+        .filter_map(|assignment| {
+            let value = match &assignment.value {
+                AssignmentValue::Literal(value) => value.clone(),
+                AssignmentValue::Context(key) => context
+                    .get(key)
+                    .filter(|value| **value != ScalarValue::Null)?
+                    .clone(),
+                AssignmentValue::Computed(_) => return None,
+            };
+            Some((assignment.target_key.clone(), value))
+        })
+        .collect();
+    set.into_iter().fold(context, |context, (key, value)| {
+        context.with_value(key, value)
     })
 }
 
@@ -62,6 +78,20 @@ mod tests {
             assigned.get("origin"),
             Some(&ScalarValue::Text("edi".into()))
         );
+    }
+
+    #[test]
+    fn each_is_read_of_the_context_as_it_came() {
+        let context = Context::new()
+            .with_value("A", ScalarValue::Integer(1))
+            .with_value("B", ScalarValue::Integer(2));
+        let copy = |target: &str, source: &str| Assignment {
+            target_key: target.to_string().into(),
+            value: AssignmentValue::Context(source.to_string()),
+        };
+        let swapped = apply(context, &[copy("A", "B"), copy("B", "A")]);
+        assert_eq!(swapped.get("A"), Some(&ScalarValue::Integer(2)));
+        assert_eq!(swapped.get("B"), Some(&ScalarValue::Integer(1)));
     }
 
     #[test]
